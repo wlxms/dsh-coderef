@@ -38,6 +38,9 @@ try {
   const wrongExtension = await __test.candidatesFromInline('Foo.ts', { ...context, universe: [high, low] })
   assert.deepEqual(wrongExtension, [], 'a .ts token must not resolve to a .cs file')
 
+  const missingCs = await __test.candidatesFromInline('Missing.cs:7', context)
+  assert.deepEqual(missingCs, [], 'a missing file path must not fall through to identifier/snippet passes')
+
   const exactFile = join(root, 'Runtime', 'Probe.cs')
   evidence.files.set(exactFile, {
     lines: new Map([

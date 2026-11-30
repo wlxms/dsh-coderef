@@ -216,8 +216,8 @@ assert.ok(requireExpression.some(candidate => candidate.file.replace(/\\/g, '/')
 const lineCandidates = await __test.candidatesFromInline('findMemberInLines:713', { ...expressionCtx, hintFiles: [join(pluginRoot, 'lib/index.js')], universe: [join(pluginRoot, 'lib/index.js')] })
 assert.ok(lineCandidates.some(candidate => candidate.line === 713), `symbol:line did not keep the line: ${JSON.stringify(lineCandidates)}`)
 
-// Paraphrased snippet: match distinctive terms against the lines the session
-// actually read (source may differ: `tail?.closing?...` vs the quote).
+// Paraphrased snippets are deliberately not fuzzy-matched anymore: a partial
+// token can confidently land on an unrelated declaration.
 const snippetRoot = mkdtempSync(join(tmpdir(), 'coderef-snippet-'))
 writeFileSync(join(snippetRoot, 'view.tsx'), [
   "import { useMemo } from 'react'",
@@ -235,7 +235,7 @@ const snippetContext = {
 }
 const quotedSnippet = "useTurnData('turn-tail').closing.finalNode.seq === data.finalNode.seq"
 const snippetCandidates = await __test.candidatesFromInline(quotedSnippet, snippetContext)
-assert.ok(snippetCandidates.some(candidate => candidate.kind === 'snippet' && candidate.line === 4), `paraphrased snippet did not match read lines: ${JSON.stringify(snippetCandidates)}`)
+assert.equal(snippetCandidates.some(candidate => candidate.kind === 'snippet'), false, 'fuzzy snippet fallback must be disabled')
 assert.ok(__test.snippetTerms(quotedSnippet).includes('finalNode'), 'snippet terms keep distinctive identifiers')
 
 process.env.DSH_CODEREF_DRY_OPEN = '1'
