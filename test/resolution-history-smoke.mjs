@@ -18,8 +18,8 @@ try {
   const evidence = __test.createEvidence(root)
   const high = join(root, 'high', 'Foo.cs')
   const low = join(root, 'low', 'Foo.cs')
-  evidence.files.set(high, { lines: new Map([[12, 'class Foo {}']]), lastSeq: 5, grepCount: 7, readCount: 2, editCount: 0, globCount: 0 })
-  evidence.files.set(low, { lines: new Map([[2, 'class Foo {}']]), lastSeq: 4, grepCount: 1, readCount: 6, editCount: 0, globCount: 0 })
+  evidence.files.set(high, { lines: new Map([[12, 'class Foo {}']]), lastSeq: 5, grepCount: 2, readCount: 2, editCount: 0, globCount: 0 })
+  evidence.files.set(low, { lines: new Map([[2, 'class Foo {}']]), lastSeq: 4, grepCount: 0, readCount: 100, editCount: 0, globCount: 0 })
   const context = {
     cwd: root,
     evidence,
@@ -81,3 +81,4 @@ try {
 } finally {
   rmSync(root, { recursive: true, force: true })
 }
+
