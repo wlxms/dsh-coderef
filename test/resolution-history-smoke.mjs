@@ -41,6 +41,10 @@ try {
   const missingCs = await __test.candidatesFromInline('Missing.cs:7', context)
   assert.deepEqual(missingCs, [], 'a missing file path must not fall through to identifier/snippet passes')
 
+  evidence.symbols.set('cfg_task', [{ name: 'cfg_task', file: high, line: 1, kind: 'class', source: 'read-decl' }])
+  const missingErl = await __test.candidatesFromInline('cfg_task.erl', context)
+  assert.deepEqual(missingErl, [], 'an .erl file token must not resolve to a same-named C# symbol')
+
   const exactFile = join(root, 'Runtime', 'Probe.cs')
   evidence.files.set(exactFile, {
     lines: new Map([
