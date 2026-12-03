@@ -87,6 +87,22 @@ try {
   assert.equal(__test.isSemanticToken('condition'), false, 'plain prose words must not query the fuzzy LSP')
   assert.equal(__test.isSemanticToken('AssistantNodeView'), true, 'code-like names still use the LSP')
 
+  const toolEvidence = __test.createEvidence(root)
+  const writtenFile = join(root, 'written', 'Probe.cs')
+  const fetchedFile = join(root, 'fetched', 'Cfg.erl')
+  const events = [
+    { seq: 1, type: 'tool/call', data: { callId: 'w1', name: 'write', arguments: JSON.stringify({ file_path: 'written/Probe.cs', content: 'public class Probe { public int Value; }' }) } },
+    { seq: 2, type: 'tool/result', data: { message: { source: { callId: 'w1' }, content: [] } } },
+    { seq: 3, type: 'tool/call', data: { callId: 'r1', name: 'get_content', arguments: JSON.stringify({ file_path: 'fetched/Cfg.erl' }) } },
+    { seq: 4, type: 'tool/result', data: { message: { source: { callId: 'r1' }, content: [] } } },
+  ]
+  assert.equal(__test.foldSessionEvents(toolEvidence, events), 4)
+  assert.ok(toolEvidence.files.has(writtenFile), 'write target must enter evidence as an absolute file')
+  assert.ok(toolEvidence.files.has(fetchedFile), 'get_content target must enter evidence')
+  const toolContext = { cwd: root, evidence: toolEvidence, index: undefined, hintFiles: [], universe: [...toolEvidence.files.keys()] }
+  const writeCandidates = await __test.candidatesFromInline('Probe.cs', toolContext)
+  assert.equal(writeCandidates[0]?.file, writtenFile, 'written file must be a file candidate')
+
   console.log('resolution-history-smoke: OK (path line, grep-ranked basename, exact code evidence, no random index)')
 } finally {
   rmSync(root, { recursive: true, force: true })
