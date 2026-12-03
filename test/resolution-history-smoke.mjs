@@ -84,6 +84,9 @@ try {
   })
   assert.deepEqual(noIndexCandidates, [], 'code tokens must not fall back to an arbitrary index hit')
 
+  assert.equal(__test.isSemanticToken('condition'), false, 'plain prose words must not query the fuzzy LSP')
+  assert.equal(__test.isSemanticToken('AssistantNodeView'), true, 'code-like names still use the LSP')
+
   console.log('resolution-history-smoke: OK (path line, grep-ranked basename, exact code evidence, no random index)')
 } finally {
   rmSync(root, { recursive: true, force: true })
